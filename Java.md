@@ -1153,3 +1153,214 @@ Output :
 100 Amit
 101 Vijay
 102 Rahul
+
+*Q16. How does HashMap work internally?*
+
+HashMap is a data structure in Java used to store elements in key-value pairs. It uses hashing to provide fast operations like insertion, deletion, and lookup. HashMap is part of the Java Collection Framework and is widely used for efficient data handling.
+
+- HashMap stores data using key-value pairs where keys are unique.
+- It provides average O(1) time complexity for basic operations.
+- It is not thread-safe and allows one null key and multiple null values.
+
+# Basic Structure of HashMap
+
+Internally, a HashMap is implemented as an array of nodes, where each node stores a key-value pair.
+
+class Node<K, V> {
+      int hash;
+     K key;
+    V value;
+   Node<K, V> next;
+}
+
+Each Node contains:
+
+- hash: the hash code of the key
+- key: the key object
+- value: the associated value
+- next: reference to the next node in case of a collision
+
+# Hashing and Index Calculation
+
+When a key-value pair is inserted, the hash code of the key is calculated using the hashCode() method, and then an index is derived to find the bucket (array position).
+
+Formula: index = hashCode(key)  & (n - 1)
+
+Here, n is the number of buckets (initially 16 by default). The bitwise AND operation ensures even distribution of entries across buckets.
+
+import java.util.HashMap;
+public class GFG{
+
+    public static void main(String[] args){
+
+        HashMap<String, Integer> map = new HashMap<>();
+        map.put("apple", 3);
+        map.put("banana", 5);
+        map.put("orange", 2);
+
+        System.out.println(map.get("banana")); // prints 5
+    }
+}
+
+Output: 5
+
+# Internal Working of put() Method in HashMap
+
+1. Inserting First Key-Value Pair
+
+When we insert a key-value pair into a HashMap using the put() method, the following internal steps occur: map.put(new Key("vishal"), 20);
+
+Steps:
+
+1. Calculate the hash code of key "vishal" -> suppose it is 118.
+2. Calculate the index using the index method -> it becomes 6.
+3. Create a node object:
+
+{
+  int hash = 118;
+  Key key = {"vishal"};
+  Integer value = 20;
+  Node next = null;
+}
+
+Since bucket 6 is empty, the node is placed at index 6.
+
+2. Inserting Second Key-Value Pair
+
+map.put(new Key("sachin"), 30);
+
+- Calculate the hash code of key "sachin" — suppose it is 115.
+- Calculate the index using the index method — it becomes 3.
+- Create a node object:
+
+{
+    
+    int hash = 115;
+    Key key = {"sachin"};
+    Integer value = 30;
+    Node next = null;
+}
+
+Since bucket 3 is empty, the node is placed at index 3.
+
+3. Inserting Third Key-Value Pair (Collision Example)
+
+map.put(new Key("vaibhav"), 40);
+
+- Calculate the hash code of key "vaibhav" -> suppose it is 118.
+- Calculate the index using the index method -> it becomes 6.
+- Create a node object:
+
+{
+   int hash = 118;
+   Key key = {"vaibhav"};
+   Integer value = 40;
+   Node next = null;
+}
+
+At index 6, another node already exists -> this causes a collision.
+
+HashMap then checks:
+
+- If both keys have the same hashCode() and equals(), replace the existing value.
+- Otherwise, link the new node to the existing one via a linked list.
+
+![alt text](image-33.png)
+
+*Q17. What if a key is mutated after insertion?*
+
+Its hash may change, so get() looks in the wrong bucket. Use immutable keys.
+
+*Q18. HashMap vs Hashtable vs ConcurrentHashMap?*
+
+1. Locking Mechanism
+
+Synchronized HashMap and HashTable maintain object level lock. i.e the whole map is locked. Only one thread can enter into the map at any moment of time and others have to wait for the lock.
+
+But in ConcurrentHashMap, the whole map is not locked. The map is divided into number of segments and each segment maintains its own lock. Any thread wants to enter into a segment have to acquire that segment’s lock.
+
+This number of segments is decided by the parameter called Concurrency_Level which is passed while instantiating ConcurrentHashMap. By default, it’s value is 16. That means, the map is divided into 16 segments and 16 threads can enter into the map at at time.
+
+2. Which operations are synchronized?
+
+In synchronized HashMap and HashTable, all operations are synchronized. That means, whatever the operation you want to perform on the map, whether it is read or update, you have to acquire object lock.
+
+But in ConcurrentHashMap, only update operations are synchronized. Read operations are not synchronized. That means, any number of threads which wants to perform read operations on the map can enter into the map without waiting for the lock. Only update operations need segment level lock. Read operations don’t need any type of lock.
+
+3. How many threads can enter into a map at a time?
+
+Whatever may be the operation, only one thread can enter into a synchronized HashMap and Hashtable at any moment of time. Other threads have to wait for the lock.
+
+On the other hand, minimum 16 threads can perform update operations on ConcurrentHashMap at a time and any number of threads can perform read operations at a time without waiting for the lock.
+
+4. Null Keys And Null Values
+
+Synchronized HashMap allows one null key and any number of null values.
+
+HashTable and ConcurrentHashMap doesn’t allow even a single null key and null values.
+
+*Q19. ArrayList vs LinkedList?*
+
+ArrayList and LinkedList are two commonly used classes in Java that implement the List interface. Both maintain insertion order and allow duplicate elements, but they differ in memory structure, data access, and performance for insertion and deletion operations.
+
+- ArrayList is based on a dynamic array, while LinkedList uses a doubly linked list
+- ArrayList provides faster random access, whereas LinkedList is efficient for frequent insertions and deletions
+- Both are part of the Java Collections Framework and support generic data storage
+
+# ArrayList
+
+ArrayList is a class in Java Collections Framework that stores elements in a sequential manner and automatically grows in size when needed. It is widely used for fast data retrieval and managing ordered collections of elements.
+
+- Allows storing elements of the same or different data types using generics
+- Supports index-based operations like searching, updating, and accessing elements
+- Maintains insertion order of elements during storage and retrieval
+
+import java.util.ArrayList;
+
+public class GFG{
+    
+    public static void main(String[] args) {
+
+        ArrayList<String> list = new ArrayList<>();
+
+        list.add("Java");
+        list.add("Python");
+        list.add("C++");
+
+        System.out.println(list);
+        System.out.println("Element at index 1: " + list.get(1));
+    }
+}
+
+Output - [Java, Python, C++], Element at index 1: Python
+
+# LinkedList
+
+LinkedList is a class in Java Collections Framework that stores elements as interconnected nodes instead of a continuous memory structure. It is mainly used when frequent insertion and deletion operations are required.
+
+- Implements both List and Deque interfaces in Java
+- Allows efficient insertion and deletion of elements from both ends
+- Maintains insertion order and supports duplicate elements
+
+import java.util.LinkedList;
+
+public class GFG{
+    public static void main(String[] args) {
+
+        LinkedList<String> list = new LinkedList<>();
+
+        list.add("Java");
+        list.add("Python");
+        list.add("C++");
+
+        System.out.println(list);
+        System.out.println("First element: " + list.getFirst());
+    }
+}
+
+Output - [Java, Python, C++] -> First element: Java
+
+*Q20. HashSet vs LinkedHashSet vs TreeSet?*
+
+In Java, HashSet, LinkedHashSet, and TreeSet are implementations of the Set interface, which store unique elements only. While all three prevent duplicate entries, they differ in ordering, internal data structure, and performance.
+
